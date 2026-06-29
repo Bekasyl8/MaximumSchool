@@ -1,0 +1,19 @@
+# Нормализация переносов строк: в репозитории всегда LF,
+# при checkout — нативные для ОС. Спасает команду на Windows+macOS от «ложных» диффов.
+* text=auto eol=lf
+
+# Скрипты Windows оставляем с CRLF
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Бинарные файлы — Git не трогает их содержимое и не показывает диффы
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.svg   text
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
