@@ -3,18 +3,24 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Двуязычный (KZ/RU) лендинг центра подготовки к ҰБТ/ЕНТ и IELTS — Maximum School, Шымкент.",
+  "description": "Казахоязычный (KZ) лендинг центра подготовки к ҰБТ и IELTS — Maximum School, Шымкент.",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pb": "cd backend && ./pocketbase serve --http=127.0.0.1:8090",
+    "pb:schema": "node backend/setup-schema.mjs",
+    "pb:seed": "node backend/seed.mjs",
+    "start": "npm run build && npm run pb"
   },
   "dependencies": {
+    "pocketbase": "^0.28.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",

@@ -7,6 +7,8 @@ node_modules/
 dist/
 dist-ssr/
 *.local
+# Собранный сайт для PocketBase — артефакт, пересоздаётся `npm run build`.
+backend/pb_public/
 
 # ── Логи ──
 logs/
@@ -43,3 +45,11 @@ desktop.ini
 
 # ── Локальные бэкапы (история теперь в Git) ──
 backups/
+
+# ── PocketBase ──
+# Бинарник качается локально (см. README), в репозиторий не кладём.
+backend/pocketbase
+backend/pocketbase.exe
+# Данные, загруженные файлы и логи БД — только на сервере/локально.
+backend/pb_data/
+# Схему (pb_migrations/) наоборот КОММИТИМ — это структура БД.
