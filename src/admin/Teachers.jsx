@@ -4,10 +4,14 @@ import { C } from "../lib/theme.js";
 import { useCollection, errText } from "./useCollection.js";
 import {
   Button, Card, ConfirmDialog, Empty, Field, ImagePicker,
-  Input, Notice, PageHead, Spinner, Switch,
+  Input, Notice, PageHead, Spinner, Switch, Textarea,
 } from "./ui.jsx";
 
-const blank = { name: "", role: "", tag: "", sort_order: 0, published: true };
+const blank = {
+  name: "", role: "", tag: "",
+  quote: "", education: "", experience: "", achievement: "", achievement_value: "",
+  sort_order: 0, published: true,
+};
 
 export default function Teachers() {
   const { items, loading, error, setError, reload } = useCollection("teachers", "sort_order");
@@ -47,6 +51,12 @@ export default function Teachers() {
       fd.append("name", form.name.trim());
       fd.append("role", form.role.trim());
       fd.append("tag", (form.tag ?? "").trim());
+      // Подробная карточка: списки хранятся построчно.
+      fd.append("quote", (form.quote ?? "").trim());
+      fd.append("education", (form.education ?? "").trim());
+      fd.append("experience", (form.experience ?? "").trim());
+      fd.append("achievement", (form.achievement ?? "").trim());
+      fd.append("achievement_value", (form.achievement_value ?? "").trim());
       fd.append("sort_order", String(Number(form.sort_order) || 0));
       fd.append("published", form.published ? "true" : "false");
       if (photo) fd.append("photo", photo);
@@ -134,6 +144,65 @@ export default function Teachers() {
               onPick={(f) => { setPhoto(f); setClearPhoto(false); }}
               onClear={() => { setPhoto(null); setClearPhoto(true); }}
             />
+
+            {/* ── подробная карточка (открывается по клику на сайте) ── */}
+            <div style={{
+              margin: "6px 0 20px", padding: "18px 18px 4px",
+              background: C.cream, border: `1px solid ${C.line}`, borderRadius: 12,
+            }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 15.5, fontWeight: 800 }}>
+                Толық ақпарат
+              </h3>
+              <p style={{ margin: "0 0 16px", fontSize: 13.5, color: C.mute, lineHeight: 1.5 }}>
+                Оқушы ұстаздың суретін басқанда осы мәліметтер ашылады.
+                Тізімдерде әр жаңа жол — бөлек жазба. Бос қалдырсаңыз, ол блок көрінбейді.
+              </p>
+
+              <Field label="Дәйексөз" hint="(міндетті емес)">
+                <Textarea
+                  rows={3}
+                  value={form.quote ?? ""}
+                  onChange={(e) => set("quote", e.target.value)}
+                  placeholder="Білімге ұмтылу, жетістікке жеткізеді."
+                />
+              </Field>
+
+              <Field label="Білімі" hint="әр жол — бөлек жазба">
+                <Textarea
+                  rows={3}
+                  value={form.education ?? ""}
+                  onChange={(e) => set("education", e.target.value)}
+                  placeholder={"2018–2022 — М. Әуезов атындағы университет\nТарих мамандығы"}
+                />
+              </Field>
+
+              <Field label="Тәжірибесі" hint="әр жол — бөлек жазба">
+                <Textarea
+                  rows={3}
+                  value={form.experience ?? ""}
+                  onChange={(e) => set("experience", e.target.value)}
+                  placeholder={"Maximum School — 2022 жылдан бері"}
+                />
+              </Field>
+
+              <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 18 }} className="ad-grid2">
+                <Field label="Үздік нәтижесі" hint="(міндетті емес)">
+                  <Textarea
+                    rows={2}
+                    value={form.achievement ?? ""}
+                    onChange={(e) => set("achievement", e.target.value)}
+                    placeholder="2022 жылдан бері оқушыларының Қазақстан тарихынан үздік нәтижесі"
+                  />
+                </Field>
+                <Field label="Нәтиже саны" hint="ірі жазылады">
+                  <Input
+                    value={form.achievement_value ?? ""}
+                    onChange={(e) => set("achievement_value", e.target.value)}
+                    placeholder="20/20"
+                  />
+                </Field>
+              </div>
+            </div>
 
             <div style={{ marginBottom: 20 }}>
               <Switch

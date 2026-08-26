@@ -62,6 +62,13 @@ const collections = [
       { name: "role", type: "text", required: true, max: 160 },
       { name: "tag", type: "text", max: 80 },
       image("photo"),
+      // Подробная карточка педагога (открывается по клику на сайте).
+      // Списки хранятся построчно: одна строка — одна запись.
+      { name: "quote", type: "text", max: 500 },
+      { name: "education", type: "text", max: 800 },
+      { name: "experience", type: "text", max: 800 },
+      { name: "achievement", type: "text", max: 400 },
+      { name: "achievement_value", type: "text", max: 24 },
       { name: "sort_order", type: "number" },
       { name: "published", type: "bool" },
       ...stamps,

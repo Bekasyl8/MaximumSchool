@@ -121,22 +121,32 @@ export function RewardCard({ score, prize, featured, badge, delay }) {
   );
 }
 
-// светлая карточка преподавателя: фото сверху + имя и предмет снизу
-export function TeacherCard({ name, role, tag, photo, delay }) {
+// светлая карточка преподавателя: фото сверху + имя и предмет снизу.
+// Если передан onClick — карточка становится кнопкой и открывает подробности.
+export function TeacherCard({ name, role, tag, photo, delay, onClick, hasDetails }) {
   const [hover, setHover] = useState(false);
   const [imgOk, setImgOk] = useState(Boolean(photo));
   const hasPhoto = photo && imgOk;
+  const clickable = typeof onClick === "function";
   return (
     <Reveal delay={delay}>
       <div
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
+        onClick={clickable ? onClick : undefined}
+        onKeyDown={clickable ? (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); }
+        } : undefined}
+        role={clickable ? "button" : undefined}
+        tabIndex={clickable ? 0 : undefined}
+        aria-label={clickable ? `${name} — толығырақ` : undefined}
         style={{
           background: C.white,
           borderRadius: 18,
           overflow: "hidden",
           border: `1px solid ${C.line}`,
           height: "100%",
+          cursor: clickable ? "pointer" : "default",
           boxShadow: hover ? "0 16px 36px rgba(27,20,16,0.14)" : "0 4px 16px rgba(27,20,16,0.06)",
           transform: hover ? "translateY(-6px)" : "none",
           transition: "transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease",
@@ -168,6 +178,14 @@ export function TeacherCard({ name, role, tag, photo, delay }) {
         <div style={{ padding: "16px 18px 18px" }}>
           <div style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.01em", color: C.ink }}>{name}</div>
           <div style={{ fontSize: 13.5, fontWeight: 600, color: C.maroon, marginTop: 4 }}>{role}</div>
+          {clickable && hasDetails && (
+            <div style={{
+              marginTop: 10, fontSize: 13, fontWeight: 700,
+              color: hover ? C.maroon : C.mute, transition: "color .2s ease",
+            }}>
+              Толығырақ →
+            </div>
+          )}
         </div>
       </div>
     </Reveal>
