@@ -26,11 +26,15 @@ export default function ResultsMarquee({ results }) {
 
   if (!results || results.length === 0) return null;
 
+  // Длительность считаем от числа постеров, иначе при большом архиве
+  // лента разгоняется до нечитаемой скорости: путь растёт, а время нет.
+  const duration = Math.max(20, results.length * 4);
+
   return (
     <>
       <div className="mx-marquee">
         {/* список дублируется, чтобы лента прокручивалась бесшовно */}
-        <div className="mx-marquee-track">
+        <div className="mx-marquee-track" style={{ animationDuration: `${duration}s` }}>
           {results.concat(results).map((r, i) => (
             <button
               key={`${r.id}-${i}`}

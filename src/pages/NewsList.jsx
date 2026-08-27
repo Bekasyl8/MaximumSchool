@@ -5,16 +5,46 @@ import { C } from "../lib/theme.js";
 import { fmtDate } from "../lib/date.js";
 import PageHero from "../components/PageHero.jsx";
 
+const PER_PAGE = 12;
+
 export default function NewsList() {
   const [items, setItems] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
+  // Грузим страницами: при сотне новостей загружать всё сразу незачем.
   useEffect(() => {
+    let alive = true;
     pb.collection("news")
-      .getFullList({ filter: "published = true", sort: "-published_at" })
-      .then(setItems)
-      .catch(() => setFailed(true));
+      .getList(1, PER_PAGE, { filter: "published = true", sort: "-published_at" })
+      .then((r) => {
+        if (!alive) return;
+        setItems(r.items);
+        setHasMore(r.page < r.totalPages);
+      })
+      .catch(() => alive && setFailed(true));
+    return () => { alive = false; };
   }, []);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const next = page + 1;
+      const r = await pb.collection("news").getList(next, PER_PAGE, {
+        filter: "published = true",
+        sort: "-published_at",
+      });
+      setItems((prev) => [...(prev ?? []), ...r.items]);
+      setPage(next);
+      setHasMore(r.page < r.totalPages);
+    } catch {
+      setHasMore(false);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   return (
     <>
@@ -72,6 +102,23 @@ export default function NewsList() {
                 </div>
               </Link>
             ))}
+          </div>
+        )}
+
+        {hasMore && (
+          <div style={{ textAlign: "center", marginTop: 32 }}>
+            <button
+              onClick={loadMore}
+              disabled={loadingMore}
+              style={{
+                background: "transparent", border: `1.5px solid ${C.maroon}`, color: C.maroon,
+                borderRadius: 12, padding: "13px 30px", fontSize: 15.5, fontWeight: 700,
+                cursor: loadingMore ? "wait" : "pointer", fontFamily: "inherit",
+                opacity: loadingMore ? 0.6 : 1,
+              }}
+            >
+              {loadingMore ? "Жүктелуде…" : "Тағы көрсету"}
+            </button>
           </div>
         )}
       </div>

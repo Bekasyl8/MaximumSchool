@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { fileUrl } from "../lib/pb.js";
-import { useRecords } from "../lib/useRecords.js";
+import { useRecords, useDocCounts } from "../lib/useRecords.js";
 import { C, GOLD_GRAD } from "../lib/theme.js";
 import { Icon, Reveal } from "../components/ui.jsx";
 import PageHero from "../components/PageHero.jsx";
@@ -50,9 +50,9 @@ function DocRow({ doc }) {
 /** /mektep-turaly — все разделы документов. */
 export function DocsIndex() {
   const sections = useRecords("doc_sections", "sort_order");
-  const docs = useRecords("documents", "sort_order");
+  const counts = useDocCounts();
 
-  const countFor = (id) => (docs ?? []).filter((d) => d.section === id).length;
+  const countFor = (id) => counts?.[id] ?? 0;
 
   return (
     <>
@@ -113,11 +113,20 @@ export function DocsIndex() {
 export default function DocsSection() {
   const { slug } = useParams();
   const sections = useRecords("doc_sections", "sort_order");
-  const docs = useRecords("documents", "sort_order");
-
   const section = sections?.find((s) => s.slug === slug);
-  const list = section ? (docs ?? []).filter((d) => d.section === section.id) : [];
-  const loading = sections === null || docs === null;
+
+  // Просим у сервера только документы этого раздела: качать весь архив,
+  // чтобы показать одну страницу, незачем.
+  const docs = useRecords(
+    section ? "documents" : "",
+    "sort_order",
+    0,
+    "",
+    section ? `section = "${section.id}"` : ""
+  );
+
+  const list = docs ?? [];
+  const loading = sections === null || (section && docs === null);
 
   if (loading) {
     return (

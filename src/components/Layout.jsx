@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { C, FONT, GOLD_GRAD } from "../lib/theme.js";
 import { T, NAV } from "../content.js";
-import { useRecords } from "../lib/useRecords.js";
+import { useRecords, useDocCounts } from "../lib/useRecords.js";
 import { Icon, Logo, SocialLink } from "./ui.jsx";
 
 const telHref = `tel:${T.phone.replace(/[^+\d]/g, "")}`;
@@ -99,15 +99,14 @@ function Header() {
   const [docsOpen, setDocsOpen] = useState(false); // раскрытие «Мектеп туралы» в мобильном меню
   const { pathname } = useLocation();
 
-  // Разделы документов для выпадающего меню.
+  // Разделы для выпадающего меню. Счётчики считаем по одному полю section,
+  // а не по полным записям документов — иначе каждая страница качала бы
+  // весь архив школы ради цифр рядом с названиями.
   const rawSections = useRecords("doc_sections", "sort_order");
-  const rawDocs = useRecords("documents", "sort_order");
+  const counts = useDocCounts();
   const sections = rawSections === null
     ? null
-    : rawSections.map((s) => ({
-        ...s,
-        docCount: (rawDocs ?? []).filter((d) => d.section === s.id).length,
-      }));
+    : rawSections.map((s) => ({ ...s, docCount: counts?.[s.id] ?? 0 }));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
