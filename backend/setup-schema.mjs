@@ -213,6 +213,14 @@ async function main() {
     console.log("locked down users (no public signup)");
   }
 
+  // Ежедневный бэкап силами самого PocketBase: снимок делается корректно,
+  // с учётом WAL, в отличие от копирования файлов на ходу.
+  // 03:20 каждую ночь, храним последние 7 архивов.
+  await pb.settings.update({
+    backups: { cron: "20 3 * * *", cronMaxKeep: 7 },
+  });
+  console.log("enabled nightly backups (03:20, keep 7)");
+
   console.log("\ndone.");
 }
 

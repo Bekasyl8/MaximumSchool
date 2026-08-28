@@ -40,17 +40,3 @@ export function useRecords(name, sort = "sort_order", limit = 0, fields = "", ex
 
   return items;
 }
-
-/**
- * Сколько опубликованных документов в каждом разделе.
- *
- * Тянем только поле section: полные записи весили бы в десятки раз больше,
- * а в шапке нужны лишь цифры рядом с названием раздела.
- */
-export function useDocCounts() {
-  const rows = useRecords("documents", "sort_order", 0, "section");
-  if (rows === null) return null;
-  const counts = {};
-  for (const r of rows) counts[r.section] = (counts[r.section] ?? 0) + 1;
-  return counts;
-}

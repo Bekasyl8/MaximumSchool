@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { fileUrl } from "../lib/pb.js";
-import { useRecords, useDocCounts } from "../lib/useRecords.js";
+import { useRecords } from "../lib/useRecords.js";
 import { C, GOLD_GRAD } from "../lib/theme.js";
 import { Icon, Reveal } from "../components/ui.jsx";
 import PageHero from "../components/PageHero.jsx";
@@ -50,9 +50,6 @@ function DocRow({ doc }) {
 /** /mektep-turaly — все разделы документов. */
 export function DocsIndex() {
   const sections = useRecords("doc_sections", "sort_order");
-  const counts = useDocCounts();
-
-  const countFor = (id) => counts?.[id] ?? 0;
 
   return (
     <>
@@ -96,7 +93,7 @@ export function DocsIndex() {
                       </p>
                     )}
                     <span style={{ color: C.maroon, fontWeight: 700, fontSize: 14.5 }}>
-                      {countFor(s.id)} құжат →
+                      Құжаттарды көру →
                     </span>
                   </Link>
                 </Reveal>

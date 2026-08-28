@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { C, FONT, GOLD_GRAD } from "../lib/theme.js";
 import { T, NAV } from "../content.js";
-import { useRecords, useDocCounts } from "../lib/useRecords.js";
+import { useRecords } from "../lib/useRecords.js";
 import { Icon, Logo, SocialLink } from "./ui.jsx";
 
 const telHref = `tel:${T.phone.replace(/[^+\d]/g, "")}`;
@@ -81,7 +81,6 @@ function NavDropdown({ item, scrolled, sections }) {
           sections.map((s) => (
             <Link key={s.id} to={`/mektep-turaly/${s.slug}`} className="mx-drop-item" role="menuitem" onClick={() => setOpen(false)}>
               <span style={{ flex: 1, minWidth: 0 }}>{s.title}</span>
-              <span className="mx-drop-count">{s.docCount}</span>
             </Link>
           ))
         )}
@@ -99,14 +98,9 @@ function Header() {
   const [docsOpen, setDocsOpen] = useState(false); // раскрытие «Мектеп туралы» в мобильном меню
   const { pathname } = useLocation();
 
-  // Разделы для выпадающего меню. Счётчики считаем по одному полю section,
-  // а не по полным записям документов — иначе каждая страница качала бы
-  // весь архив школы ради цифр рядом с названиями.
-  const rawSections = useRecords("doc_sections", "sort_order");
-  const counts = useDocCounts();
-  const sections = rawSections === null
-    ? null
-    : rawSections.map((s) => ({ ...s, docCount: counts?.[s.id] ?? 0 }));
+  // Разделы для выпадающего меню. Сами документы здесь не нужны —
+  // шапка грузит только список разделов.
+  const sections = useRecords("doc_sections", "sort_order");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -216,7 +210,6 @@ function Header() {
                         sections.map((s) => (
                           <Link key={s.id} to={`/mektep-turaly/${s.slug}`} className="mx-menu-subitem">
                             {s.title}
-                            <span className="mx-drop-count">{s.docCount}</span>
                           </Link>
                         ))
                       )}
@@ -378,12 +371,6 @@ export default function Layout() {
           transition: background .18s ease, color .18s ease, padding-left .18s ease;
         }
         .mx-drop-item:hover { background: rgba(201,162,39,0.14); color: ${C.maroon}; padding-left: 17px; }
-        .mx-drop-count {
-          flex-shrink: 0; min-width: 22px; text-align: center;
-          font-size: 11.5px; font-weight: 800; color: ${C.goldDeep};
-          background: rgba(201,162,39,0.16); border: 1px solid ${C.goldLine};
-          border-radius: 999px; padding: 2px 7px; margin-left: 8px;
-        }
         .mx-drop-empty { padding: 14px 13px; font-size: 14px; color: ${C.mute}; }
         .mx-drop-all {
           position: relative; display: block; margin-top: 4px; padding: 11px 13px;

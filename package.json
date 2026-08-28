@@ -14,6 +14,7 @@
     "pb": "cd backend && ./pocketbase serve --http=127.0.0.1:8090",
     "pb:schema": "node backend/setup-schema.mjs",
     "pb:seed": "node backend/seed.mjs",
+    "pb:backup": "node backend/backup.mjs",
     "start": "npm run build && npm run pb"
   },
   "dependencies": {
